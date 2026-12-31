@@ -68,3 +68,7 @@ run:
 .PHONY: sync-enable
 sync-enable:
 	@python3 scripts/sync.py
+
+.PHONY: listener
+listener:
+	@python3 scripts/listener.py

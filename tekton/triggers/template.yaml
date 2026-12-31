@@ -1,0 +1,47 @@
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerTemplate
+metadata:
+  name: github
+  namespace: ci
+spec:
+  params:
+  - name: before
+  - name: revision
+  resourcetemplates:
+  - apiVersion: tekton.dev/v1
+    kind: PipelineRun
+    metadata:
+      name: push-$(tt.params.revision)
+      namespace: ci
+    spec:
+      pipelineRef:
+        name: build-release
+      params:
+      - name: revision
+        value: $(tt.params.revision)
+      - name: before
+        value: $(tt.params.before)
+      taskRunTemplate:
+        podTemplate:
+          automountServiceAccountToken: false
+          securityContext:
+            fsGroup: 1000
+      taskRunSpecs:
+      - pipelineTaskName: checkout
+        serviceAccountName: checkout
+      - pipelineTaskName: build
+        serviceAccountName: build
+      - pipelineTaskName: promote
+        serviceAccountName: publisher
+      timeouts:
+        pipeline: 30m
+        tasks: 28m
+      workspaces:
+      - name: source
+        volumeClaimTemplate:
+          spec:
+            accessModes:
+            - ReadWriteOnce
+            resources:
+              requests:
+                storage: 5Gi
