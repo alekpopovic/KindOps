@@ -96,3 +96,11 @@ diagnose:
 	@python3 scripts/recovery.py diagnose
 check-rollback check-failure check-rejection:
 	@python3 scripts/recovery.py $(@:check-%=%)
+
+.PHONY: up down status destroy
+up:
+	@set -eu; for target in doctor init fetch cluster pki trust harbor registry tekton argocd access-test; do $(MAKE) --no-print-directory $$target; done
+down destroy:
+	@python3 scripts/lifecycle.py $@
+status: ui-status
+	@python3 scripts/lifecycle.py status

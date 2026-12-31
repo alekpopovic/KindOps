@@ -22,7 +22,10 @@ def core(text, ip):
 
 
 def trust():
-    require(socket.gethostbyname("harbor.test")=="127.0.0.1","Fix host DNS first")
+    try:
+        require(socket.gethostbyname("harbor.test")=="127.0.0.1","Fix host DNS first")
+    except socket.gaierror:
+        raise SystemExit("Fix host DNS first") from None
     node = "kindops-control-plane"
     ip = str(ipaddress.IPv4Address(kube("get","node",node,"-o",
         'jsonpath={.status.addresses[?(@.type=="InternalIP")].address}').decode()))

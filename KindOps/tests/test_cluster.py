@@ -27,3 +27,13 @@ class Cluster(unittest.TestCase):
         self.assertEqual(core(new,"10.1.1.2"),core(old,"10.1.1.2"))
         self.assertIn("fallthrough",new)
         self.assertTrue(new.endswith(old.split("\n",1)[1]))
+
+    def test_destroy_foreign(self):
+        import lifecycle
+        with patch.dict(lifecycle.os.environ,CONFIRM="delete-kindops-data"), patch.object(
+                lifecycle,"guard",side_effect=SystemExit("foreign")),patch.object(
+                lifecycle.subprocess,"run") as run,patch.object(lifecycle,"down") as down:
+            with self.assertRaises(SystemExit):
+                lifecycle.destroy()
+            run.assert_not_called()
+            down.assert_not_called()
