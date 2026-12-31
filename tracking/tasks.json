@@ -1,0 +1,170 @@
+[
+  {
+    "id": "01",
+    "phase": "Foundation",
+    "title": "Host checks",
+    "effort": "medium",
+    "file": "prompts/01.md"
+  },
+  {
+    "id": "02",
+    "phase": "Foundation",
+    "title": "Configuration and secrets",
+    "effort": "high",
+    "file": "prompts/02.md"
+  },
+  {
+    "id": "03",
+    "phase": "Foundation",
+    "title": "Version lock",
+    "effort": "high",
+    "file": "prompts/03.md"
+  },
+  {
+    "id": "04",
+    "phase": "Cluster",
+    "title": "Isolated kind cluster",
+    "effort": "high",
+    "file": "prompts/04.md"
+  },
+  {
+    "id": "05",
+    "phase": "Cluster",
+    "title": "Harbor naming and TLS",
+    "effort": "high",
+    "file": "prompts/05.md"
+  },
+  {
+    "id": "06",
+    "phase": "Cluster",
+    "title": "Harbor chart",
+    "effort": "high",
+    "file": "prompts/06.md"
+  },
+  {
+    "id": "07",
+    "phase": "Cluster",
+    "title": "Registry identities",
+    "effort": "high",
+    "file": "prompts/07.md"
+  },
+  {
+    "id": "08",
+    "phase": "Controllers",
+    "title": "Tekton installation",
+    "effort": "high",
+    "file": "prompts/08.md"
+  },
+  {
+    "id": "09",
+    "phase": "Controllers",
+    "title": "Argo CD installation",
+    "effort": "medium",
+    "file": "prompts/09.md"
+  },
+  {
+    "id": "10",
+    "phase": "Controllers",
+    "title": "Least privilege",
+    "effort": "high",
+    "file": "prompts/10.md"
+  },
+  {
+    "id": "11",
+    "phase": "Delivery",
+    "title": "Example source repository",
+    "effort": "medium",
+    "file": "prompts/11.md"
+  },
+  {
+    "id": "12",
+    "phase": "Delivery",
+    "title": "Same-repo manifests",
+    "effort": "high",
+    "file": "prompts/12.md"
+  },
+  {
+    "id": "13",
+    "phase": "Delivery",
+    "title": "Exact source checkout",
+    "effort": "high",
+    "file": "prompts/13.md"
+  },
+  {
+    "id": "14",
+    "phase": "Delivery",
+    "title": "Build and push",
+    "effort": "high",
+    "file": "prompts/14.md"
+  },
+  {
+    "id": "15",
+    "phase": "Delivery",
+    "title": "Same-branch promotion",
+    "effort": "high",
+    "file": "prompts/15.md"
+  },
+  {
+    "id": "16",
+    "phase": "Delivery",
+    "title": "Pipeline orchestration",
+    "effort": "high",
+    "file": "prompts/16.md"
+  },
+  {
+    "id": "17",
+    "phase": "Delivery",
+    "title": "Argo CD reconciliation",
+    "effort": "high",
+    "file": "prompts/17.md"
+  },
+  {
+    "id": "18",
+    "phase": "Webhook",
+    "title": "Tekton triggers",
+    "effort": "high",
+    "file": "prompts/18.md"
+  },
+  {
+    "id": "19",
+    "phase": "Webhook",
+    "title": "Local relay",
+    "effort": "high",
+    "file": "prompts/19.md"
+  },
+  {
+    "id": "20",
+    "phase": "Webhook",
+    "title": "ngrok and GitHub",
+    "effort": "medium",
+    "file": "prompts/20.md"
+  },
+  {
+    "id": "21",
+    "phase": "Verification",
+    "title": "Push to live pods",
+    "effort": "high",
+    "file": "prompts/21.md"
+  },
+  {
+    "id": "22",
+    "phase": "Verification",
+    "title": "Failure and rollback",
+    "effort": "high",
+    "file": "prompts/22.md"
+  },
+  {
+    "id": "23",
+    "phase": "Operations",
+    "title": "Local lifecycle",
+    "effort": "medium",
+    "file": "prompts/23.md"
+  },
+  {
+    "id": "24",
+    "phase": "Operations",
+    "title": "Clean-room acceptance",
+    "effort": "high",
+    "file": "prompts/24.md"
+  }
+]

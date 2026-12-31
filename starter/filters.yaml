@@ -1,0 +1,23 @@
+# Fragment for EventListener.spec.triggers[0]. Substitute source and branch from validated settings.
+interceptors:
+- ref:
+    name: github
+    kind: ClusterInterceptor
+  params:
+  - name: secretRef
+    value:
+      secretName: github-hook
+      secretKey: token
+  - name: eventTypes
+    value: ["push"]
+- ref:
+    name: cel
+    kind: ClusterInterceptor
+  params:
+  - name: filter
+    value: >-
+      body.repository.full_name == 'OWNER/demo-app' &&
+      body.ref == 'refs/heads/main' && body.deleted == false &&
+      body.before.matches('^[0-9a-f]{40}$') &&
+      body.after.matches('^[0-9a-f]{40}$') &&
+      body.after != '0000000000000000000000000000000000000000'

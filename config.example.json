@@ -1,0 +1,9 @@
+{
+  "source": "OWNER/demo-app",
+  "branch": "main",
+  "domain": "YOUR-DOMAIN.ngrok-free.app",
+  "registry": "harbor.test:30443",
+  "image": "lab/demo",
+  "bot_login": "kindops[bot]",
+  "bot_id": 0
+}

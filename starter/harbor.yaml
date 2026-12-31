@@ -1,0 +1,18 @@
+expose:
+  type: nodePort
+  tls:
+    enabled: true
+    certSource: secret
+    secret:
+      secretName: harbor-local-tls
+  nodePort:
+    ports:
+      https:
+        nodePort: 30443
+externalURL: https://harbor.test:30443
+persistence:
+  enabled: true
+trivy:
+  enabled: false
+notary:
+  enabled: false
