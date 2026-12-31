@@ -23,3 +23,7 @@ trust:
 .PHONY: harbor
 harbor:
 	@python3 scripts/harbor.py
+
+.PHONY: registry
+registry:
+	@python3 scripts/registry.py

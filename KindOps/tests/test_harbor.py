@@ -12,3 +12,11 @@ class Harbor(unittest.TestCase):
                 harbor,"request",side_effect=[(200,{},b"<html>"),(401,{},b"")]):
             with self.assertRaises(SystemExit):
                 harbor.check()
+
+    def test_dollar_sign(self):
+        import registry
+        import json
+        import base64
+        data = json.loads(registry.docker_config("robot$lab+builder","dummy"))
+        self.assertEqual(base64.b64decode(data["auths"]["harbor.test:30443"]["auth"]),
+                         b"robot$lab+builder:dummy")
