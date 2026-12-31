@@ -1,0 +1,12 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: demo, namespace: argocd}
+spec:
+  project: demo
+  source:
+    repoURL: https://github.com/alekpopovic/KindOps.git
+    targetRevision: main
+    path: kubernetes/overlays/local
+  destination: {server: https://kubernetes.default.svc, namespace: demo}
+  syncPolicy:
+    automated: {enabled: false, selfHeal: true, prune: true, allowEmpty: false}

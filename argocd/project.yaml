@@ -1,0 +1,10 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: {name: demo, namespace: argocd}
+spec:
+  sourceRepos: [https://github.com/alekpopovic/KindOps.git]
+  destinations:
+  - {server: https://kubernetes.default.svc, namespace: demo}
+  namespaceResourceWhitelist:
+  - {group: apps, kind: Deployment}
+  - {group: "", kind: Service}

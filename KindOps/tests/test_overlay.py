@@ -23,3 +23,14 @@ class Overlay(unittest.TestCase):
             text = (path/FILE).read_text()
             (path/FILE).write_text(text.replace(pair(text)[1],"sha256:"+"b"*64))
             self.assertIn("demo@sha256:"+"b"*64,render(path,tool))
+
+    def test_sync_gate(self):
+        from sync import initial
+        import yaml
+        text=(ROOT/FILE).read_text()
+        revision,digest=pair(text)
+        with self.assertRaises(SystemExit):
+            initial(text.replace(digest,"sha256:"+"0"*64))
+        app=yaml.safe_load((ROOT/"argocd/application.yaml").read_bytes())
+        self.assertFalse(app["spec"]["syncPolicy"]["automated"]["enabled"])
+        self.assertEqual(app["spec"]["source"]["targetRevision"],"main")

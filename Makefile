@@ -64,3 +64,7 @@ pipeline:
 	@python3 scripts/pipeline.py install
 run:
 	@python3 scripts/pipeline.py run
+
+.PHONY: sync-enable
+sync-enable:
+	@python3 scripts/sync.py
