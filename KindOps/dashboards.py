@@ -15,17 +15,13 @@ def report():
     for port,url in URLS.items():
         print('TCP OK' if listening(port) else 'OFF   ',url,flush=True)
 def command():
-    cfg=STATE/'kubeconfig'
-    if not cfg.is_file():
-        raise SystemExit('Missing KindOps/.local/kubeconfig')
-    base=['kubectl','--kubeconfig',str(cfg),'--context','kind-kindops']
-    uid=(STATE/'cluster.uid').read_text().strip() if (STATE/'cluster.uid').exists() else ''
-    if not uid:
-        raise SystemExit('Missing KindOps/.local/cluster.uid')
-    actual=subprocess.check_output(base+['--request-timeout=6s','get','ns','kube-system','-o','jsonpath={.metadata.uid}'],text=True)
-    if actual!=uid:
-        raise SystemExit('Cluster UID mismatch')
-    return base
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+    from config import guard
+    if not (STATE/"kubeconfig").is_file():
+        raise SystemExit("Missing KindOps/.local/kubeconfig")
+    return guard(STATE)
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--status',action='store_true')

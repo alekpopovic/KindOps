@@ -7,7 +7,7 @@ class UI(unittest.TestCase):
         with tempfile.TemporaryDirectory() as path,patch.object(d,'STATE',Path(path)):
             with self.assertRaises(SystemExit):d.command()
     def test_foreign(self):
-        with tempfile.TemporaryDirectory() as path,patch.object(d,'STATE',Path(path)),patch.object(d.subprocess,'check_output',return_value='other'):
+        with tempfile.TemporaryDirectory() as path,patch.object(d,'STATE',Path(path)),patch.object(d.subprocess,'check_output',side_effect=[b'{"current-context":"kind-kindops","contexts":[{"name":"kind-kindops"}]}','0'*36]):
             (Path(path)/'kubeconfig').touch()
             (Path(path)/'cluster.uid').write_text('lab')
             with self.assertRaises(SystemExit):d.command()
