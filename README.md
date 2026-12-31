@@ -10,3 +10,4 @@ See the [operator guide](KindOps/README.md), [repository rules](KindOps/MONOREPO
 - `make init` creates private state once. After OK, edit KindOps/.local/config.json as described in the guide. Keep directories at 0700, credentials at 0600 and secrets out of Git.
 - `make fetch` checks [locked releases](docs/versions.md), renders Harbor offline and installs project-local kubectl and kustomize. Expect OK for each artifact.
 - `make cluster` creates or verifies the single owned node and tests a disposable PVC. Expect OK twice on repeated runs. Inspect failed creations with `docker ps -a` and retain state for recovery.
+- `make pki` verifies both server certificates. `make trust` configures node and pod DNS and node CA trust after [host setup](docs/dns.md). Expect all three DNS probes to pass.

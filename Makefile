@@ -13,3 +13,9 @@ fetch:
 .PHONY: cluster
 cluster:
 	@bash scripts/cluster.sh
+
+.PHONY: pki trust
+pki:
+	@bash scripts/pki.sh
+trust:
+	@python3 scripts/trust.py

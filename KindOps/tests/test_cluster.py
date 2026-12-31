@@ -19,3 +19,11 @@ class Cluster(unittest.TestCase):
             cluster.ensure()
             guard.assert_called_once()
             create.assert_not_called()
+
+    def test_dns_refresh(self):
+        from trust import core
+        old = ".:53 {\n    forward . /etc/resolv.conf\n}\n"
+        new = core(old,"10.1.1.1")
+        self.assertEqual(core(new,"10.1.1.2"),core(old,"10.1.1.2"))
+        self.assertIn("fallthrough",new)
+        self.assertTrue(new.endswith(old.split("\n",1)[1]))
