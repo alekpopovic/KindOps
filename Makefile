@@ -72,3 +72,9 @@ sync-enable:
 .PHONY: listener
 listener:
 	@python3 scripts/listener.py
+
+.PHONY: relay relay-reset
+relay:
+	@python3 scripts/relay.py
+relay-reset:
+	@python3 scripts/relay.py reset

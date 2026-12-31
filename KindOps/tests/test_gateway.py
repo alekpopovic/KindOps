@@ -6,7 +6,7 @@ class Relay(unittest.TestCase):
         self.db=sqlite3.connect(':memory:')
         self.sent=[]
         self.policy=lambda cfg,data:'build-source'
-        self.data=dict(repository=dict(full_name='org/demo'),ref='refs/heads/main',deleted=False,after='a'*40)
+        self.data=dict(repository=dict(full_name='org/demo'),ref='refs/heads/main',deleted=False,before='0'*40,after='a'*40)
     def post(self,event='push',bad=False,ok=True):
         body=json.dumps(self.data).encode()
         sig='sha256='+hmac.digest(b'test',body,'sha256').hex()
@@ -47,5 +47,12 @@ class Relay(unittest.TestCase):
     def test_unavailable(self):
         def broken(*args): raise OSError()
         self.policy=broken
+        self.assertEqual(self.post(),503)
+        self.assertFalse(self.sent)
+
+    def test_timeout(self):
+        def timeout(*args):
+            raise TimeoutError
+        self.policy=timeout
         self.assertEqual(self.post(),503)
         self.assertFalse(self.sent)

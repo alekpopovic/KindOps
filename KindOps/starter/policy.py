@@ -9,9 +9,10 @@ def build_input(path):
     return path != b'README.md' and not path.startswith(EXCLUDED)
 
 def git(repo,*args):
-    env=dict(os.environ,GIT_TERMINAL_PROMPT='0',GIT_NO_REPLACE_OBJECTS='1')
+    env=dict(PATH=os.environ['PATH'],GIT_CONFIG_GLOBAL='/dev/null',GIT_CONFIG_NOSYSTEM='1',
+             GIT_ASKPASS=str(Path(__file__).with_name('read-token')),GIT_TERMINAL_PROMPT='0',GIT_NO_REPLACE_OBJECTS='1')
     return subprocess.run(['git','--git-dir='+str(repo),*args],env=env,
-        stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=6).stdout
+        stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=4 if args[0]=="fetch" else 0.6).stdout
 
 def changed(repo,base,tip):
     return [p for p in git(repo,'diff','--no-ext-diff','--no-textconv',
@@ -34,8 +35,6 @@ def decide(cfg,data,repo):
     if before==ZERO:
         return 'build-initial'
     paths=changed(repo,before,after)
-    if any(map(build_input,paths)):
-        return 'build-source'
     sender=data.get('sender') or {}
     trusted=(type(cfg.get('bot_id')) is int and cfg['bot_id']>0 and
              sender.get('id')==cfg['bot_id'] and sender.get('login')==cfg['bot_login'])
@@ -43,6 +42,10 @@ def decide(cfg,data,repo):
         message=git(repo,'log','-1','--format=%s',after).strip()
         if re.fullmatch(rb'chore\(deploy\): update image to [0-9a-f]{40} \[skip ci\]',message):
             return 'skip-bot-promotion'
+    if trusted or sender.get('login')==cfg.get('bot_login') or sender.get('id')==cfg.get('bot_id'):
+        print('Unexpected bot identity or changes',after,flush=True)
+    if any(map(build_input,paths)):
+        return 'build-source'
     return 'skip-no-build-inputs'
 
 def classify(cfg,data):

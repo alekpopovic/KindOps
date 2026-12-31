@@ -12,7 +12,7 @@ STATE = ROOT / '.local'
 LIMIT = 2 * 1024 * 1024
 
 def forward(body, headers):
-    conn = http.client.HTTPConnection('127.0.0.1', 18081, timeout=5)
+    conn = http.client.HTTPConnection('127.0.0.1', 18081, timeout=2)
     try:
         conn.request('POST','/',body,headers)
         return 200 <= conn.getresponse().status < 300
@@ -36,6 +36,8 @@ def deliver(cfg, key, db, headers, body, send=forward, policy=classify):
         if (event != 'push' or data.get('ref') != 'refs/heads/'+cfg['branch']
             or data.get('deleted') is not False):
             return 204
+        if not re.fullmatch('[0-9a-f]{40}',data['before']):
+            return 400
         sha = data['after']
         if not isinstance(sha,str) or not re.fullmatch('[0-9a-f]{40}',sha) or sha == '0'*40:
             return 400
@@ -43,6 +45,8 @@ def deliver(cfg, key, db, headers, body, send=forward, policy=classify):
         return 400
     token = hashlib.sha256(body).hexdigest()
     db.execute('CREATE TABLE IF NOT EXISTS accepted (id TEXT PRIMARY KEY, ts INTEGER)')
+    if "revision" not in {r[1] for r in db.execute("pragma table_info(accepted)")}:
+        db.execute("alter table accepted add column revision text")
     if db.execute('SELECT 1 FROM accepted WHERE id=?',(token,)).fetchone():
         return 204
     try:
@@ -50,7 +54,11 @@ def deliver(cfg, key, db, headers, body, send=forward, policy=classify):
     except (subprocess.SubprocessError,OSError,ValueError,KeyError,TypeError,AttributeError):
         print('policy unavailable',sha,flush=True)
         return 503
-    print(reason,sha,flush=True)
+    print(int(time.time()),reason,sha,flush=True)
+    with db:
+        db.execute("create table if not exists audit(ts integer, reason text, revision text)")
+        if reason in ("skip-no-build-inputs","skip-bot-promotion","build-source","build-initial"):
+            db.execute("insert into audit values (?,?,?)",(int(time.time()),reason,sha))
     if reason in ('skip-no-build-inputs','skip-bot-promotion'):
         return 204
     if reason not in ('build-source','build-initial'):
@@ -63,7 +71,7 @@ def deliver(cfg, key, db, headers, body, send=forward, policy=classify):
     except (OSError,http.client.HTTPException):
         return 502
     with db:
-        db.execute('INSERT INTO accepted VALUES (?,?)',(token,int(time.time())))
+        db.execute('INSERT INTO accepted VALUES (?,?,?)',(token,int(time.time()),sha))
     return 202
 
 class Handler(BaseHTTPRequestHandler):
@@ -92,10 +100,12 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
 if __name__ == '__main__':
-    cfg=json.loads((STATE/'config.json').read_text())
-    path=STATE/'webhook.secret'
-    key=path.read_bytes().strip()
-    if len(key)<32 or path.stat().st_mode & 0o077 or 'OWNER/' in cfg['source']:
-        raise SystemExit('Check repository and webhook.secret (32+ bytes, chmod 600)')
-    db=sqlite3.connect(STATE/'relay.db')
-    HTTPServer(('127.0.0.1',18080),Handler).serve_forever()
+    import sys
+    sys.path.insert(0,str(ROOT.parent/"scripts"))
+    from config import config, private, save_once
+    cfg=config()
+    key=private(STATE/"webhook.secret").read_bytes()
+    if not re.fullmatch(b"[0-9a-f]{64}",key):
+        raise SystemExit("Invalid webhook key")
+    db=sqlite3.connect(save_once("relay.db",b""))
+    HTTPServer(("127.0.0.1",18080),Handler).serve_forever()
