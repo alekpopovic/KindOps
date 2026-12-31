@@ -78,3 +78,9 @@ relay:
 	@python3 scripts/relay.py
 relay-reset:
 	@python3 scripts/relay.py reset
+
+.PHONY: tunnel webhook-url
+tunnel:
+	@python3 scripts/tunnel.py start
+webhook-url:
+	@python3 scripts/tunnel.py url

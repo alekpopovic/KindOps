@@ -39,3 +39,16 @@ class HTTP(unittest.TestCase):
                     self.assertEqual(post(duplicate=True),400)
                     self.assertEqual(post(),204 if attempt else 202)
         self.assertEqual(sent,[body])
+
+    def test_tunnel_mapping(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"scripts"))
+        from tunnel import validate,UPSTREAM
+        item={"public_url":"https://lab.example","config":{"addr":UPSTREAM}}
+        validate([item],item["public_url"])
+        with self.assertRaises(SystemExit):
+            validate([item,item],item["public_url"])
+        item["config"]["addr"]="http://127.0.0.1:19090"
+        with self.assertRaises(SystemExit):
+            validate([item],item["public_url"])
