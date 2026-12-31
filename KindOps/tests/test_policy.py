@@ -80,3 +80,8 @@ class GitGuard(unittest.TestCase):
         self.assertEqual(post(self.a,b),204)
         self.assertEqual(post('f'*40,c),503)
         self.assertEqual(len(sent),1)
+
+    def test_rollback_skips(self):
+        b=self.commit(MANIFEST,self.msg)
+        self.run_git("revert","--no-edit",b)
+        self.assertEqual(self.decision(b,self.run_git("rev-parse","HEAD")),"skip-no-build-inputs")

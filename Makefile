@@ -90,3 +90,9 @@ baseline:
 	@python3 scripts/verify.py baseline
 e2e:
 	@python3 scripts/verify.py e2e
+
+.PHONY: diagnose check-rollback check-failure check-rejection
+diagnose:
+	@python3 scripts/recovery.py diagnose
+check-rollback check-failure check-rejection:
+	@python3 scripts/recovery.py $(@:check-%=%)
