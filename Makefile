@@ -58,3 +58,9 @@ demo-test:
 build-smoke:
 	@cd KindOps && python3 -m unittest discover -s tests -p test_digest.py
 	@PYTHONPATH=scripts python3 -c 'from config import kube; from pathlib import Path; kube("apply","--dry-run=server","-f","tekton/tasks/build.yaml"); print("OK build admission")'
+
+.PHONY: pipeline run
+pipeline:
+	@python3 scripts/pipeline.py install
+run:
+	@python3 scripts/pipeline.py run

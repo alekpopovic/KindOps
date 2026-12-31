@@ -1,0 +1,24 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata: {generateName: manual-, namespace: ci}
+spec:
+  pipelineRef: {name: build-release}
+  params:
+  - {name: revision, value: ""}
+  - {name: before, value: "0000000000000000000000000000000000000000"}
+  taskRunTemplate:
+    podTemplate:
+      automountServiceAccountToken: false
+      securityContext: {fsGroup: 1000}
+  taskRunSpecs:
+  - {pipelineTaskName: checkout, serviceAccountName: checkout}
+  - {pipelineTaskName: build, serviceAccountName: build}
+  - {pipelineTaskName: promote, serviceAccountName: publisher}
+  timeouts: {pipeline: 30m, tasks: 28m}
+  workspaces:
+  - name: source
+    volumeClaimTemplate:
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 5Gi}

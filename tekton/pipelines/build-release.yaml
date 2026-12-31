@@ -1,0 +1,34 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata: {name: build-release, namespace: ci}
+spec:
+  params:
+  - {name: revision, type: string}
+  - {name: before, type: string}
+  workspaces: [{name: source}]
+  results:
+  - {name: IMAGE_DIGEST, value: "$(tasks.build.results.IMAGE_DIGEST)"}
+  - {name: promotion, value: "$(tasks.promote.results.outcome)"}
+  tasks:
+  - name: checkout
+    taskRef: {name: checkout}
+    params:
+    - {name: revision, value: "$(params.revision)"}
+    - {name: before, value: "$(params.before)"}
+    workspaces: [{name: source, workspace: source}]
+  - name: build
+    taskRef: {name: build}
+    runAfter: [checkout]
+    when:
+    - {input: "$(tasks.checkout.results.build)", operator: in, values: ["yes"]}
+    params:
+    - {name: revision, value: "$(params.revision)"}
+    workspaces: [{name: source, workspace: source}]
+  - name: promote
+    taskRef: {name: promote}
+    runAfter: [build]
+    when:
+    - {input: "$(tasks.checkout.results.build)", operator: in, values: ["yes"]}
+    params:
+    - {name: revision, value: "$(params.revision)"}
+    - {name: digest, value: "$(tasks.build.results.IMAGE_DIGEST)"}
