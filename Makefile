@@ -9,3 +9,7 @@ init:
 .PHONY: fetch
 fetch:
 	@python3 scripts/fetch.py
+
+.PHONY: cluster
+cluster:
+	@bash scripts/cluster.sh
