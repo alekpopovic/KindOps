@@ -1,0 +1,11 @@
+apiVersion: tekton.dev/v1
+kind: TaskRun
+metadata:
+  generateName: kindops-probe-
+  namespace: ci
+spec:
+  taskSpec:
+    steps:
+    - name: probe
+      image: BUSYBOX
+      command: ["true"]

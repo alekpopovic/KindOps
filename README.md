@@ -13,3 +13,4 @@ See the [operator guide](KindOps/README.md), [repository rules](KindOps/MONOREPO
 - `make pki` verifies both server certificates. `make trust` configures node and pod DNS and node CA trust after [host setup](docs/dns.md). Expect all three DNS probes to pass.
 - `make harbor` installs or upgrades Harbor and checks portal, API, registry and token service. Use admin and harborAdminPassword from KindOps/.local/harbor.json via a private password manager. Preserve this file for upgrades.
 - `make registry` checks private lab and provisions separate ci and demo accounts. Expect OK. Run the [registry smoke test](docs/registry.md) and rotate robots before 30 days.
+- `make tekton` installs locked releases, checks endpoints, read-only Dashboard and admission, then waits for a probe TaskRun to succeed.

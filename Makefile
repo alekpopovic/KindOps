@@ -27,3 +27,7 @@ harbor:
 .PHONY: registry
 registry:
 	@python3 scripts/registry.py
+
+.PHONY: tekton
+tekton:
+	@python3 scripts/controllers.py
