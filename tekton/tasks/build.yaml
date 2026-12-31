@@ -1,0 +1,55 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata: {name: build, namespace: ci}
+spec:
+  params:
+  - {name: revision, type: string}
+  results:
+  - {name: IMAGE_DIGEST}
+  workspaces:
+  - {name: source, readOnly: true}
+  volumes:
+  - name: metadata
+    emptyDir: {}
+  - name: auth
+    secret:
+      secretName: lab-builder
+      items: [{key: .dockerconfigjson, path: config.json}]
+  - name: trusted
+    configMap: {name: digest-code}
+  - name: ca
+    configMap: {name: registry-ca}
+  stepTemplate:
+    volumeMounts:
+    - {name: metadata, mountPath: /metadata}
+    - {name: auth, mountPath: /auth, readOnly: true}
+    - {name: ca, mountPath: /ca, readOnly: true}
+  steps:
+  - name: buildkit
+    image: docker.io/moby/buildkit:v0.26.2-rootless@sha256:0ffa2fcf6b8757c47d569b3ef0f03f9d5eb3b9ff5ce68d858f994f89b749da0c
+    securityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      seccompProfile: {type: Unconfined}
+      appArmorProfile: {type: Unconfined}
+    env:
+    - {name: REVISION, value: "$(params.revision)"}
+    - {name: DOCKER_CONFIG, value: /auth}
+    - {name: SSL_CERT_DIR, value: "/etc/ssl/certs:/ca"}
+    - {name: BUILDKITD_FLAGS, value: "--oci-worker-no-process-sandbox --config /tmp/buildkitd.toml"}
+    workingDir: /workspace/source/repo
+    script: |
+      #!/bin/sh
+      set -eu
+      export HOME=/home/user
+      echo "$REVISION" | grep -Ex '[a-f0-9]{40}' >/dev/null
+      printf '%s\n' '[registry."harbor.test:30443"]' '  ca = ["/ca/ca.crt"]' >/tmp/buildkitd.toml
+      buildctl-daemonless.sh build --frontend dockerfile.v0 --local context=. --local dockerfile=. \
+        --opt "build-arg:REVISION=$REVISION" --opt "label:org.opencontainers.image.revision=$REVISION" \
+        --output "type=image,name=harbor.test:30443/lab/demo:$REVISION,push=true" --metadata-file /metadata/build.json
+  - name: verify
+    image: docker.io/library/python:3.13.11-bookworm@sha256:b3ad23176613a34fcd715a28da314a0cbbd230dcc68798efb80ec30292b2a683
+    command: [python3, /trusted/digest.py]
+    args: ["$(params.revision)", "$(results.IMAGE_DIGEST.path)"]
+    volumeMounts:
+    - {name: trusted, mountPath: /trusted, readOnly: true}
