@@ -1,23 +1,16 @@
-# Lokalni dashboardi
+# Local dashboards
 
-| Servis | Lokalna adresa | Pristup |
+| Service | URL | Access |
 |---|---|---|
-| Argo CD | https://127.0.0.1:18443 | argocd/argocd-server, 443, lokalni admin ili korisnik |
-| Tekton Dashboard | http://127.0.0.1:19090 | tekton-pipelines/tekton-dashboard, 9097, read-only |
-| Harbor | https://harbor.test:30443 | Portal i registry preko postojećeg kind mapiranja |
-| ngrok Inspector | http://127.0.0.1:4040 | Dok radi lokalni agent sa web interfejsom |
+| Argo CD | https://127.0.0.1:18443 | argocd/argocd-server 443, local account |
+| Tekton Dashboard | http://127.0.0.1:19090 | tekton-pipelines/tekton-dashboard 9097, read-only |
+| Harbor | https://harbor.test:30443 | portal and registry through the kind mapping |
+| ngrok Inspector | http://127.0.0.1:4040 | local agent only |
 
-Iz root-a posle implementacije i instalacije pokreni u zasebnom terminalu
+From the root run `python3 KindOps/dashboards.py --open` in a separate terminal. Omit --open to print URLs, or use --status for TCP checks without starting forwards. TCP OK alone cannot establish identity or HTTP readiness. Use make ui-check. Ctrl+C stops only the two child forwards. Stop the launcher before restarting. Harbor remains available with the cluster. Only the inspector requires make tunnel.
 
-    python3 KindOps/dashboards.py --open
-
-Bez --open ispisuje adrese. Ctrl+C gasi samo dva port-forward procesa. Harbor ostaje dostupan dok radi klaster. Agent ngrok se pokreće odvojeno sa make tunnel. Ponovi --open tek nakon gašenja prethodnog launchera. Za pregled portova bez pokretanja koristi python3 KindOps/dashboards.py --status. TCP OK označava otvoren lokalni port, identitet servisa i HTTP spremnost proverava make ui-check nakon implementacije zadatka 09.
-
-## Uslovi za instalaciju
-
-- make cluster zapisuje UID namespace-a kube-system u KindOps/.local/cluster.uid i zaseban kubeconfig u KindOps/.local/kubeconfig. Launcher odbija pogrešan klaster.
-- Na hostu upiši 127.0.0.1 harbor.test u /etc/hosts jednom. Dashboard koristi isti HTTPS port kao registry. Harbor admin lozinka se generiše lokalno. Ne koristi je u pipeline-u.
-- Izdaj zasebne sertifikate za Harbor sa DNS SAN harbor.test i Argo CD sa IP SAN 127.0.0.1 i DNS SAN localhost. Za Argo koristi argocd-server-tls. Uvezi samo javni lokalni CA u namenski razvojni browser profil. Bez zaobilaženja TLS provera. Za inicijalni Argo admin pristup koristi generisani make argo-login u privatnom terminalu i odmah promeni lozinku.
-- Tekton Dashboard instaliraj kao read-only. Na računaru sa više korisnika lokalni portovi mogu biti dostupni drugim lokalnim procesima. Ne čuvaj tajne u logovima Task-ova.
-- ngrok agent veži lokalno na 127.0.0.1:4040. Lokalni pregled zahteva može sadržati izvorni payload i potpis. Pregled tela je isključen po podrazumevanom podešavanju. Za dijagnostiku sa testnim podacima koristi make tunnel INSPECT=1 umesto običnog tunela. Kada završiš, zaustavi agent i vrati podrazumevani režim. U javni tunel ide samo relay 127.0.0.1:18080.
-- Ne koristi 0.0.0.0, javni Ingress ili ngrok za dashboarde. Lokalni UI treba da radi i kad je tunel ugašen, osim samog ngrok interfejsa.
+- make cluster stores the kube-system UID in KindOps/.local/cluster.uid alongside kubeconfig. Reject mismatches.
+- Add 127.0.0.1 harbor.test to /etc/hosts once. Never use the generated local Harbor administrator password in pipelines.
+- Use a Harbor DNS SAN for harbor.test and separate argocd-server-tls with IP SAN 127.0.0.1 and DNS SAN localhost. Import only the public development CA into a dedicated development browser profile. Always verify TLS. Use make argo-login in a private terminal and immediately rotate the initial password.
+- Keep Tekton Dashboard read-only. Other local processes may reach loopback. Keep secrets out of task logs.
+- Bind the agent interface to 127.0.0.1:4040. Body inspection can reveal payloads and signatures. Enable make tunnel INSPECT=1 only with test data, then stop and restore defaults. Only relay traffic on 127.0.0.1:18080 may enter the tunnel. Never expose admin ports on wildcard addresses, public Ingress or ngrok.

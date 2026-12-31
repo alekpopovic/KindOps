@@ -1,8 +1,10 @@
 # KindOps
 
-Paket je u [KindOps/](KindOps/README.md) da runner radi u Git root-u, a provere i evidencija ne ulaze u sliku aplikacije. Vidi [ugovor](KindOps/MONOREPO.md) i [lokalni pristup](KindOps/DASHBOARDS.md). Koristi samo pouzdane autore na main. Zaštita grane je opciona. Testovi paketa se pokreću sa `(cd KindOps && python3 -m unittest discover -s tests)`.
+Build and deploy a Go service on one local kind node. GitHub pushes go through ngrok and a signed local relay to Tekton. BuildKit publishes to Harbor. An isolated GitHub App commits the verified digest to main and Argo CD reconciles the deployment.
 
-## Komande iz Git root-a
+See the [operator guide](KindOps/README.md), [repository rules](KindOps/MONOREPO.md), [local dashboards](KindOps/DASHBOARDS.md) and [task list](KindOps/ROADMAP.md). Only trusted contributors may write to main. Branch protection is optional. Run package tests with `(cd KindOps && python3 -m unittest discover -s tests)`.
 
-- `make doctor` proverava Linux, alate, Docker, DNS, portove i resurse bez izmene sistema. Očekuj OK, opcioni alati su INFO. Ako nedostaje DNS, upiši `127.0.0.1 harbor.test` u /etc/hosts pomoću `sudoedit /etc/hosts` i ponovi. Pragovi 4 GiB dostupne memorije i 15 GiB prostora su početna procena. Za zauzet port proveri vlasnika pomoću `ss -ltnp`. Zaustavi samo svoj proces.
-- `make init` kreira privatne fajlove jednom. Posle OK popuni KindOps/.local/config.json po uputstvu paketa. Dozvole direktorijuma su 0700, fajlova 0600. Ne upisuj tajne u Git.
+## Commands from the Git root
+
+- `make doctor` checks Linux, tools, Docker, DNS, ports and resources without changing the host. Expect OK or INFO for optional tools. Use `sudoedit /etc/hosts` to add `127.0.0.1 harbor.test` if needed. Initial estimates are 4 GiB available memory and 15 GiB disk. Inspect busy ports with `ss -ltnp` and stop only your own processes.
+- `make init` creates private state once. After OK, edit KindOps/.local/config.json as described in the guide. Keep directories at 0700, credentials at 0600 and secrets out of Git.

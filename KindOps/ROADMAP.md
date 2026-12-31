@@ -1,6 +1,6 @@
-# KindOps · 24 koraka
+# KindOps · 24 steps
 
-| ID | Faza | Zadatak | Reasoning |
+| ID | Phase | Task | Reasoning |
 |---|---|---|---|
 | 01 | Foundation | [Host checks](prompts/01.md) | medium |
 | 02 | Foundation | [Configuration and secrets](prompts/02.md) | high |

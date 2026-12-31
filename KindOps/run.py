@@ -19,10 +19,10 @@ elif cmd==['run']:
     sys.exit(subprocess.run(['codex','exec','-C',str(Path.cwd().parent),'-c','model_reasoning_effort="'+t['effort']+'"','-'],input='Read KindOps/AGENTS.md and KindOps/MONOREPO.md first. '+prompt,text=True).returncode)
 elif cmd==['done',n]:
     p=Path('tracking/evidence/'+n+'.md')
-    if not p.exists() or len(p.read_text().strip())<40: sys.exit('Dodaj rezultate u '+str(p))
+    if not p.exists() or len(p.read_text().strip())<40: sys.exit('Record evidence in '+str(p))
     done.append(n)
     tmp=state.with_suffix('.tmp')
     tmp.write_text(json.dumps(done,indent=2)+'\n')
     tmp.replace(state)
-    print('Završeno',n)
+    print('Completed',n)
 else: sys.exit('next | status | run | done '+n)
