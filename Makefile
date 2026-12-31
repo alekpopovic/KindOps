@@ -84,3 +84,9 @@ tunnel:
 	@python3 scripts/tunnel.py start
 webhook-url:
 	@python3 scripts/tunnel.py url
+
+.PHONY: baseline e2e
+baseline:
+	@python3 scripts/verify.py baseline
+e2e:
+	@python3 scripts/verify.py e2e
