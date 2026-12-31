@@ -1,0 +1,24 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata: {name: promote, namespace: ci}
+spec:
+  params:
+  - {name: revision, type: string}
+  - {name: digest, type: string}
+  results: [{name: outcome}]
+  volumes:
+  - name: trusted
+    configMap: {name: promoter-code}
+  - name: app
+    secret: {secretName: promoter}
+  steps:
+  - name: promote
+    image: docker.io/library/python:3.13.11-bookworm@sha256:b3ad23176613a34fcd715a28da314a0cbbd230dcc68798efb80ec30292b2a683
+    command: [python3, /trusted/app.py]
+    env:
+    - {name: REVISION, value: "$(params.revision)"}
+    - {name: DIGEST, value: "$(params.digest)"}
+    - {name: RESULT, value: "$(results.outcome.path)"}
+    volumeMounts:
+    - {name: trusted, mountPath: /trusted, readOnly: true}
+    - {name: app, mountPath: /app, readOnly: true}
