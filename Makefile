@@ -49,3 +49,7 @@ argo-login:
 .PHONY: access-test
 access-test:
 	@python3 scripts/access.py
+
+.PHONY: demo-test
+demo-test:
+	@env -u GOROOT CGO_ENABLED=0 go test -ldflags "-X main.revision=$$(git rev-parse HEAD)" ./...
