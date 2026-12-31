@@ -1,0 +1,29 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata: {name: checkout, namespace: ci}
+spec:
+  params:
+  - {name: revision, type: string}
+  - {name: before, type: string}
+  results:
+  - {name: build}
+  workspaces:
+  - {name: source}
+  volumes:
+  - name: trusted
+    configMap: {name: checkout-code}
+  - name: reader
+    secret: {secretName: source-reader, optional: true}
+  steps:
+  - name: checkout
+    image: docker.io/library/python:3.13.11-bookworm@sha256:b3ad23176613a34fcd715a28da314a0cbbd230dcc68798efb80ec30292b2a683
+    securityContext: {runAsUser: 1000, runAsGroup: 1000, allowPrivilegeEscalation: false}
+    command: [python3, /trusted/checkout.py]
+    env:
+    - {name: SOURCE, valueFrom: {configMapKeyRef: {name: release-settings, key: source}}}
+    - {name: REVISION, value: "$(params.revision)"}
+    - {name: BEFORE, value: "$(params.before)"}
+    - {name: RESULT, value: "$(results.build.path)"}
+    volumeMounts:
+    - {name: trusted, mountPath: /trusted, readOnly: true}
+    - {name: reader, mountPath: /reader, readOnly: true}
