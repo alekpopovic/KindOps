@@ -19,3 +19,7 @@ pki:
 	@bash scripts/pki.sh
 trust:
 	@python3 scripts/trust.py
+
+.PHONY: harbor
+harbor:
+	@python3 scripts/harbor.py

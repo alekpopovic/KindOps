@@ -11,3 +11,4 @@ See the [operator guide](KindOps/README.md), [repository rules](KindOps/MONOREPO
 - `make fetch` checks [locked releases](docs/versions.md), renders Harbor offline and installs project-local kubectl and kustomize. Expect OK for each artifact.
 - `make cluster` creates or verifies the single owned node and tests a disposable PVC. Expect OK twice on repeated runs. Inspect failed creations with `docker ps -a` and retain state for recovery.
 - `make pki` verifies both server certificates. `make trust` configures node and pod DNS and node CA trust after [host setup](docs/dns.md). Expect all three DNS probes to pass.
+- `make harbor` installs or upgrades Harbor and checks portal, API, registry and token service. Use admin and harborAdminPassword from KindOps/.local/harbor.json via a private password manager. Preserve this file for upgrades.
