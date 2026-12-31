@@ -1,0 +1,5 @@
+# Release provenance
+
+versions.lock.json records exact upstream artifacts, locally computed SHA-256 checksums and registry digests resolved with docker buildx imagetools inspect for linux/amd64. Verify new pins independently before updating. The kubectl checksum matches dl.k8s.io. The node digest comes from [kind 0.32.0](https://github.com/kubernetes-sigs/kind/releases/tag/v0.32.0). Use Helm 3.15.3 and Python with PyYAML 6.0.3. The lock targets only Kubernetes 1.35.5. Local kubectl matches that version.
+
+[Harbor](https://github.com/goharbor/harbor-helm/tree/v1.20.0) lists Kubernetes 1.20+, [Pipelines](https://github.com/tektoncd/pipeline/tree/v1.20.0) and [Triggers](https://github.com/tektoncd/triggers/tree/v0.37.5) document 1.28+ for earlier releases. Those lower bounds alone do not prove the current combination. Validate served versions and admission on this node before activating. Use the [read-only Dashboard](https://tekton.dev/docs/dashboard/install/) and [non-HA Argo release](https://github.com/argoproj/argo-cd/releases/tag/v3.6.7). Never use mutable release URLs. Re-run make fetch after quarantining a corrupt file.

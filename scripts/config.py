@@ -77,7 +77,7 @@ def config():
 def base(state=STATE):
     private(state,True)
     cfg = private(state/"kubeconfig")
-    cmd = ["kubectl","--kubeconfig",str(cfg),"--context",CONTEXT]
+    cmd = [str(state/"bin/kubectl"),"--kubeconfig",str(cfg),"--context",CONTEXT]
     view = json.loads(subprocess.check_output(cmd+["config","view","-o","json"]))
     require(view.get("current-context") == CONTEXT and
             [c["name"] for c in view["contexts"]] == [CONTEXT], "Unexpected kubecontext")

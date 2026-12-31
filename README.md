@@ -8,3 +8,4 @@ See the [operator guide](KindOps/README.md), [repository rules](KindOps/MONOREPO
 
 - `make doctor` checks Linux, tools, Docker, DNS, ports and resources without changing the host. Expect OK or INFO for optional tools. Use `sudoedit /etc/hosts` to add `127.0.0.1 harbor.test` if needed. Initial estimates are 4 GiB available memory and 15 GiB disk. Inspect busy ports with `ss -ltnp` and stop only your own processes.
 - `make init` creates private state once. After OK, edit KindOps/.local/config.json as described in the guide. Keep directories at 0700, credentials at 0600 and secrets out of Git.
+- `make fetch` checks [locked releases](docs/versions.md), renders Harbor offline and installs project-local kubectl and kustomize. Expect OK for each artifact.

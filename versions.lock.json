@@ -1,0 +1,67 @@
+{
+  "platform": "linux/amd64",
+  "kind": "v0.32.0",
+  "helm": "v3.15.3",
+  "node": "docker.io/kindest/node:v1.35.5",
+  "images": {
+    "docker.io/goharbor/harbor-core:v2.16.0": "sha256:0cf4b2269955cb88b0617518573426383705cc9ed54af2801a0a26afc95a3a71",
+    "docker.io/goharbor/harbor-db:v2.16.0": "sha256:051b774efcad4e169f6c225906a592756d30f32e01dc0ced34e03df186162e6b",
+    "docker.io/goharbor/harbor-jobservice:v2.16.0": "sha256:72f2ea2daf9f4279be54775090d2dcb6834e111ac635df8f6a88d13536785f60",
+    "docker.io/goharbor/harbor-portal:v2.16.0": "sha256:58f6b3f0e2a1ba17c1305e76a817421647fba10671030b8b5aa1cf7819d5eecd",
+    "docker.io/goharbor/harbor-registryctl:v2.16.0": "sha256:6763c946ced0434b3c98f051003a25ed38724c8187a46a3917e1ded6826d3c12",
+    "docker.io/goharbor/nginx-photon:v2.16.0": "sha256:fab6398dc28d952572f3dcc3feceec69a7e6c9d8282bee8a0f27302d7127d289",
+    "docker.io/goharbor/registry-photon:v2.16.0": "sha256:e345b0283d520a567c2fdaf91497d8928e0453f2880c14541e13330e6ba16c9a",
+    "docker.io/goharbor/valkey-photon:v2.16.0": "sha256:33fcd8ecfc10d44c9037f4398adf9f79cee22c6053f03e71abac227037f2f4a5",
+    "ghcr.io/dexidp/dex:v2.46.0": "sha256:933fcd3f523338c847b88ef84a7145fb2fcb7b9917f08418612afeaaa2001777",
+    "ghcr.io/tektoncd/dashboard/dashboard-9623576a202fe86c8b7d1bc489905f86:v0.76.0": "sha256:19108f96103942eafecf255137166a6938334947eefe2457f2e4b553b9350aba",
+    "ghcr.io/tektoncd/pipeline/controller-10a3e32792f33651396d02b6855a6e36:v1.20.0": "sha256:29ed11569722904e9c263e6b967322e59ef25da65254dff7fcfd55a06e55f777",
+    "ghcr.io/tektoncd/pipeline/events-a9042f7efb0cbade2a868a1ee5ddd52c:v1.20.0": "sha256:c1d02dd6dd151ba5e9753f7884d9dc9bc7be67d9dbee4e1550fba3e38f4967b1",
+    "ghcr.io/tektoncd/pipeline/resolvers-ff86b24f130c42b88983d3c13993056d:v1.20.0": "sha256:0c0a2705b0ebca48a807d2975b291c64c0e009b97277c0b9d15ec316f25d7c00",
+    "ghcr.io/tektoncd/pipeline/webhook-d4749e605405422fd87700164e31b2d1:v1.20.0": "sha256:9ce76c1ed289af64d54b89fd0107f0f30a817938bc5a0b9006592a830400b0ac",
+    "ghcr.io/tektoncd/triggers/controller-f656ca31de179ab913fa76abc255c315:v0.37.5": "sha256:c31b3bb4d798d6064ffb1255e7b1552043a59a8a1f4580a8910fea5a95950432",
+    "ghcr.io/tektoncd/triggers/interceptors-3176d6a3f314c3655b30bfd36e421dd5:v0.37.5": "sha256:0a974c0d1b37b0c8121676d0c411513a2c58276225574faa492408da1f78665d",
+    "ghcr.io/tektoncd/triggers/webhook-dd1edc925ee1772a9f76e2c1bc291ef6:v0.37.5": "sha256:bf3c422e2130a3c5aceff035bd0a786da5b4aa705884bf8f8e03468bf097a441",
+    "public.ecr.aws/docker/library/redis:8.10.1-alpine": "sha256:ef216d85ec44f4fdf7c0e6df2d1757a4734ed32fbb278cabd3181b5a27353b79",
+    "quay.io/argoproj/argocd:v3.6.7": "sha256:a7a33ec4006a976e962585ba7333777e5c065ba92e7860b4d5f8a91f6e826910",
+    "docker.io/library/golang:1.25.5-alpine": "sha256:ac09a5f469f307e5da71e766b0bd59c9c49ea460a528cc3e6686513d64a6f1fb",
+    "docker.io/library/busybox:1.37.0": "sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028",
+    "docker.io/moby/buildkit:v0.26.2-rootless": "sha256:0ffa2fcf6b8757c47d569b3ef0f03f9d5eb3b9ff5ce68d858f994f89b749da0c",
+    "docker.io/docker/dockerfile:1.20.0": "sha256:26147acbda4f14c5add9946e2fd2ed543fc402884fd75146bd342a7f6271dc1d",
+    "docker.io/library/python:3.13.11-bookworm": "sha256:b3ad23176613a34fcd715a28da314a0cbbd230dcc68798efb80ec30292b2a683",
+    "docker.io/kindest/node:v1.35.5": "sha256:ce977ae6d65918d0b58a5f8b5e940429c2ce42fa3a5619ec2bbc60b949c0ac95"
+  },
+  "files": {
+    "pipeline.yaml": {
+      "url": "https://github.com/tektoncd/pipeline/releases/download/v1.20.0/release.yaml",
+      "sha256": "3874744ba621599aecd6680006cd1bd3aaf7a761db8f6e37d62c8ae41deee958"
+    },
+    "triggers.yaml": {
+      "url": "https://github.com/tektoncd/triggers/releases/download/v0.37.5/release.yaml",
+      "sha256": "0f3a6eb72e5fe5742060439de9c104fc939f1f5da4b8a43654896ed41cac06fb"
+    },
+    "interceptors.yaml": {
+      "url": "https://github.com/tektoncd/triggers/releases/download/v0.37.5/interceptors.yaml",
+      "sha256": "eb0003e5db1c31d13826e36059e261671357fd10eb1de8bbd3990c0117e8b275"
+    },
+    "dashboard.yaml": {
+      "url": "https://github.com/tektoncd/dashboard/releases/download/v0.76.0/release.yaml",
+      "sha256": "d657811937ed495eb8f6c21f81a8ff061c1c042d00aaf0293be628237d22504d"
+    },
+    "argocd.yaml": {
+      "url": "https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml",
+      "sha256": "d66136c93d0bb5af563e5dc784dfdf1276e13a2e2dbcd559454c84ebebcfbb04"
+    },
+    "harbor.tgz": {
+      "url": "https://helm.goharbor.io/harbor-1.20.0.tgz",
+      "sha256": "6b7caf06c86ea94ef00aa6519769b48f634ecc3375ac68db4af724638bd03ae2"
+    },
+    "kustomize.tgz": {
+      "url": "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz",
+      "sha256": "cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61"
+    },
+    "kubectl": {
+      "url": "https://dl.k8s.io/release/v1.35.5/bin/linux/amd64/kubectl",
+      "sha256": "90f75ea6ecc9ea5633262e1c0b83a40560003b30fc94a04cb099404fcef0c224"
+    }
+  }
+}
