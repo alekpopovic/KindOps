@@ -45,3 +45,7 @@ ui-check:
 	@python3 scripts/ui.py check
 argo-login:
 	@python3 scripts/ui.py login
+
+.PHONY: access-test
+access-test:
+	@python3 scripts/access.py

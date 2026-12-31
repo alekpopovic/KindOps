@@ -1,0 +1,70 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: listener, namespace: ci}
+automountServiceAccountToken: true
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: checkout, namespace: ci}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: build, namespace: ci}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: publisher, namespace: ci}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: listener, namespace: ci}
+rules:
+- apiGroups: [triggers.tekton.dev]
+  resources: [eventlisteners, triggerbindings, interceptors, triggertemplates, triggers]
+  verbs: [get, list, watch]
+- apiGroups: [""]
+  resources: [configmaps]
+  verbs: [get, list, watch]
+- apiGroups: [""]
+  resources: [events]
+  verbs: [create, patch]
+- apiGroups: [""]
+  resources: [secrets]
+  resourceNames: [github-hook]
+  verbs: [get]
+- apiGroups: [tekton.dev]
+  resources: [pipelineruns]
+  verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: listener, namespace: ci}
+subjects: [{kind: ServiceAccount, name: listener, namespace: ci}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: listener}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kindops-interceptors}
+rules:
+- apiGroups: [triggers.tekton.dev]
+  resources: [clustertriggerbindings, clusterinterceptors]
+  verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: kindops-interceptors}
+subjects: [{kind: ServiceAccount, name: listener, namespace: ci}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kindops-interceptors}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: listener, namespace: ci}
+spec:
+  podSelector:
+    matchLabels: {eventlistener: github}
+  policyTypes: [Ingress]
+  ingress: []

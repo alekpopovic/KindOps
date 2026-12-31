@@ -26,3 +26,9 @@ class Controllers(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 ui.login()
             get.assert_not_called()
+
+    def test_roles(self):
+        roles = docs((ROOT/"deploy/rbac/access.yaml").read_bytes())
+        self.assertEqual([s["metadata"]["name"] for s in roles if s.get("automountServiceAccountToken")],["listener"])
+        rules = [r for role in roles for r in role.get("rules",[]) if "secrets" in r["resources"]]
+        self.assertEqual([(r["resourceNames"],r["verbs"]) for r in rules],[(["github-hook"],["get"])])
