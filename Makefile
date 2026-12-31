@@ -31,3 +31,17 @@ registry:
 .PHONY: tekton
 tekton:
 	@python3 scripts/controllers.py
+
+.PHONY: argocd ui ui-open ui-status ui-check argo-login
+argocd:
+	@python3 scripts/ui.py install
+ui:
+	@python3 KindOps/dashboards.py
+ui-open:
+	@python3 KindOps/dashboards.py --open
+ui-status:
+	@python3 KindOps/dashboards.py --status
+ui-check:
+	@python3 scripts/ui.py check
+argo-login:
+	@python3 scripts/ui.py login

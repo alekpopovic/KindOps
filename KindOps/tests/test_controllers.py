@@ -18,3 +18,11 @@ class Controllers(unittest.TestCase):
         v = next(v for v in crd["spec"]["versions"] if v["name"]=="v1" and v["served"])
         spec = v["schema"]["openAPIV3Schema"]["properties"]["spec"]["properties"]
         self.assertIn("serviceAccountName",spec["taskRunSpecs"]["items"]["properties"])
+
+    def test_private_terminal(self):
+        import ui
+        from unittest.mock import patch
+        with patch.object(ui.sys.stdout,"isatty",return_value=False), patch.object(ui,"kube") as get:
+            with self.assertRaises(SystemExit):
+                ui.login()
+            get.assert_not_called()
