@@ -36,13 +36,13 @@ def decide(cfg,data,repo):
         return 'build-initial'
     paths=changed(repo,before,after)
     sender=data.get('sender') or {}
-    trusted=(type(cfg.get('bot_id')) is int and cfg['bot_id']>0 and
+    trusted=(type(cfg.get('bot_id')) is int and cfg['bot_id']>0 and type(sender.get("id")) is int and
              sender.get('id')==cfg['bot_id'] and sender.get('login')==cfg['bot_login'])
     if trusted and paths==[MANIFEST.encode()]:
         message=git(repo,'log','-1','--format=%s',after).strip()
         if re.fullmatch(rb'chore\(deploy\): update image to [0-9a-f]{40} \[skip ci\]',message):
             return 'skip-bot-promotion'
-    if trusted or sender.get('login')==cfg.get('bot_login') or sender.get('id')==cfg.get('bot_id'):
+    if trusted or (sender.get("login") and sender["login"]==cfg.get("bot_login")) or (sender.get("id") and sender["id"]==cfg.get("bot_id")):
         print('Unexpected bot identity or changes',after,flush=True)
     if any(map(build_input,paths)):
         return 'build-source'

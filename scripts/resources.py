@@ -8,7 +8,7 @@ def apply(obj, ns=None):
     data = obj if isinstance(obj,bytes) else json.dumps(obj).encode()
     args = ["-n",ns] if ns else []
     try:
-        kube(*args,"apply","--server-side","--field-manager=kindops","-f","-",data=data)
+        kube(*args,"apply","--server-side","--field-manager=kindops","-f","-",data=data,sensitive=isinstance(obj,dict) and obj.get("kind")=="Secret")
     except subprocess.CalledProcessError:
         raise SystemExit("Apply failed, check admission and field ownership") from None
 

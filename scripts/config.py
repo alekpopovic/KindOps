@@ -19,7 +19,10 @@ def require(condition, message):
 
 
 def private(path, directory=False):
-    info = path.lstat()
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        raise SystemExit(f"Missing project state {path.name}, follow RUNBOOK.md") from None
     check = stat.S_ISDIR if directory else stat.S_ISREG
     require(check(info.st_mode) and info.st_uid == os.getuid() and
             stat.S_IMODE(info.st_mode) == (0o700 if directory else 0o600)
@@ -77,8 +80,20 @@ def config():
 def base(state=STATE):
     private(state,True)
     cfg = private(state/"kubeconfig")
+    if state==PACKAGE/".local":
+        from fetch import LOCK
+        import hashlib
+        tool=state/"bin/kubectl"
+        require(not tool.is_symlink() and hashlib.sha256(tool.read_bytes()).hexdigest()==LOCK["files"]["kubectl"]["sha256"],"Verify kubectl with make fetch")
     cmd = [str(state/"bin/kubectl"),"--kubeconfig",str(cfg),"--context",CONTEXT]
     view = json.loads(subprocess.check_output(cmd+["config","view","-o","json"]))
+    clusters = view.get("clusters",[])
+    require(len(clusters)==1 and clusters[0].get("name")==CONTEXT and
+            re.fullmatch(r"https://127[.]0[.]0[.]1:[0-9]+",clusters[0]["cluster"].get("server","")) and
+            not clusters[0]["cluster"].get("insecure-skip-tls-verify") and
+            not clusters[0]["cluster"].get("proxy-url") and
+            not any("exec" in user["user"] or "auth-provider" in user["user"] for user in view.get("users",[])),
+            "Unexpected local API server or authentication method")
     require(view.get("current-context") == CONTEXT and
             [c["name"] for c in view["contexts"]] == [CONTEXT], "Unexpected kubecontext")
     return cmd
@@ -98,9 +113,9 @@ def guard(state=STATE):
     return cmd
 
 
-def kube(*args, data=None, timeout=180):
+def kube(*args, data=None, timeout=180, sensitive=False):
     return subprocess.run(guard()+list(args),input=data,stdout=subprocess.PIPE,
-                          check=True,timeout=timeout).stdout
+                          check=True,timeout=timeout,stderr=subprocess.DEVNULL if sensitive else None).stdout
 
 
 def helm(*args):

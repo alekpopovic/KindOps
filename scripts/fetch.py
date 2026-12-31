@@ -47,6 +47,9 @@ def install(name,data):
 def fetch():
     private(STATE,True)
     require(platform.system()=="Linux" and platform.machine()=="x86_64", "Lock requires linux/amd64")
+    version = subprocess.check_output(["helm","--kubeconfig",str(STATE/"kubeconfig"),
+        "--kube-context","kind-kindops","version","--short"],text=True).strip().split("+")[0]
+    require(version==LOCK["helm"],"Use locked Helm "+LOCK["helm"])
     for path in (CACHE,STATE/"bin"):
         path.mkdir(exist_ok=True)
         private(path,True)

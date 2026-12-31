@@ -104,3 +104,13 @@ down destroy:
 	@python3 scripts/lifecycle.py $@
 status: ui-status
 	@python3 scripts/lifecycle.py status
+
+.PHONY: verify verify-offline
+verify-offline: demo-test
+	@python3 scripts/audit.py
+	@cd KindOps && python3 -m unittest discover -s tests
+	@python3 -m unittest discover -s tests/checkout
+verify: verify-offline
+	@$(MAKE) --no-print-directory doctor
+	@$(MAKE) --no-print-directory ui-check
+	@$(MAKE) --no-print-directory e2e

@@ -54,7 +54,7 @@ def tekton():
         print(name,[v["name"] for v in versions if v["served"]])
     kube("explain","pipelinerun.spec.taskRunSpecs.serviceAccountName","--api-version=tekton.dev/v1")
     dashboard()
-    probe = (ROOT/"deploy/tekton/smoke.yaml").read_text().replace("BUSYBOX",image("busybox")).encode()
+    probe = (ROOT/"deploy/tekton/smoke.yaml").read_bytes()
     kube("create","--dry-run=server","-f","-",data=probe)
     run = kube("create","-f","-","-oname",data=probe).decode().strip()
     print(run,flush=True)
